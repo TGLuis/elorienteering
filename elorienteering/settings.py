@@ -26,7 +26,10 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False#bool(os.getenv("DJANGO_DEBUG", 0))
 
-ALLOWED_HOSTS = ["127.0.0.1", "192.168.1.100", "elorienteering.com"]
+ALLOWED_HOSTS = ["elorienteering.com"]
+if DEBUG:
+    ALLOWED_HOSTS.extend(["127.0.0.1", "192.168.1.100"])
+CSRF_TRUSTED_ORIGINS = ["https://elorienteering.com"]
 
 
 # Application definition
@@ -185,11 +188,12 @@ logging.config.dictConfig({
 })
 
 # emails
-EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend').upper()
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'backend@elorienteering.com').upper()
-NOTIFY_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'test@test.com').upper()
-EMAIL_HOST = os.getenv('EMAIL_HOST', 'blabla').upper()  # new
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'user').upper()  # new
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', 'password').upper()
-EMAIL_PORT = 587  # new
-EMAIL_USE_TLS = True  # new
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'backend@elorienteering.com')
+NOTIFY_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'test@test.com')
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'blabla')
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'user')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', 'password')
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_USE_SSL = False

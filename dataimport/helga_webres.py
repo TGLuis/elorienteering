@@ -69,11 +69,11 @@ def get_courses_ids():
 
 
 def get_helga_id(runner_name):
-    response = requests.get(f"https://helga-o.live/searchrunner.php?q={urllib.parse.quote(runner_name, safe='')}")
+    response = requests.get(f"https://helga-o.com/webres/searchrunner.php?q={urllib.parse.quote(runner_name, safe='')}")
     logger.info(f"Requesting helga_id for runner: {runner_name}")
     if response.text == "" and "'" in runner_name:
         user_name_request = runner_name.replace("'", "&#39;")
-        response = requests.get(f"https://helga-o.live/searchrunner.php?q={urllib.parse.quote(user_name_request, safe='')}")
+        response = requests.get(f"https://helga-o.com/webres/searchrunner.php?q={urllib.parse.quote(user_name_request, safe='')}")
         return int(re.findall(r"runner=(\d+)[^<]*?>" + re.escape(user_name_request), response.text)[0])
     else:
         return int(re.findall(r"runner=(\d+)[^<]*?>" + re.escape(runner_name), response.text)[0])
