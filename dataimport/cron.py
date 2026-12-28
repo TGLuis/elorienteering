@@ -35,6 +35,7 @@ def rerun_all():
     Runner.objects.all().update(elo=1600.00, number_of_valid_courses=0)
     Course.objects.all().update(status=CourseStatus.TOPROCESS)
     process_elo()
+    helga_start_main()
 
 def last_two_weeks_to_download():
     logger.info("Last two weeks to download")

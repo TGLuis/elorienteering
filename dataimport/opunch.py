@@ -34,7 +34,7 @@ def import_fede_members(country, fede_members, fede_name):
             affiliation.country = country
             affiliation.runner = runner
         except Exception as e:
-            logger.error("Exception in get_runner_from_db")
+            logger.error("Exception in import_fede_members")
             logger.error(e)
             logger.debug(name)
             exit()

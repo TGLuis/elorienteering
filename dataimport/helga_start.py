@@ -38,12 +38,14 @@ def remove_courses():
 
 def get_runner_from_db(runner_name):
     try:
+        print(f"get_runner_from_db with {runner_name=}")
         return Runner.objects.get(fullname = runner_name)
     except Runner.DoesNotExist:
         runner = Runner(fullname=runner_name)
         runner.save()
         return runner
     except Exception as e:
+        print(f"Exception {str(e)=}")
         if "get() returned more than one Runner" in str(e):
             Runner.objects.filter(fullname=runner_name)[1].delete()
             return get_runner_from_db(runner_name)

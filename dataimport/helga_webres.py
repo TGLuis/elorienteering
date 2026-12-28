@@ -2,6 +2,9 @@ import os
 import json
 import re
 import logging
+import hashlib
+from http import HTTPStatus
+from pathlib import Path
 from collections import defaultdict
 
 from time import sleep
@@ -11,12 +14,14 @@ import urllib.parse
 
 from datetime import datetime, time
 
-from dataimport.calculate import DIR_PATH
+from requests import Session
+
 from elo.models import Course, Runner, Ranking, Result, Source
 from elo.fields import SourceType, CourseType, CourseStatus, CourseSubType
 
 logger = logging.getLogger(__name__)
-DIR_PATH = os.path.realpath(os.path.dirname(os.path.realpath(__file__)))
+DIR_PATH = Path(os.path.realpath(os.path.dirname(os.path.realpath(__file__))))
+session = None
 
 countries = ["BEL", "NED", "FRA", "LUX", "GER", "SWE"]
 
@@ -25,10 +30,10 @@ def download_courses():
     courses_to_download = Course.objects.filter(source=SourceType.HELGA_WEBRES, status=CourseStatus.TODOWNLOAD)
     courses_to_download_ids = [str(c.source_id) for c in courses_to_download]
     logger.debug(f"{courses_to_download_ids=}")
-    response = requests.get(url)
+    response = get_helga(url)
     course_ids = [key for key, value in response.json()["Events"].items() if value["isLive"]==0 and value["CountryCode"] in countries]
     for course_id in course_ids:
-        filename = f"{DIR_PATH}/data/courses/helga/{course_id}.json"
+        filename = DIR_PATH / "data" / "courses" / "helga" / f"{course_id}.json"
         if (not os.path.exists(filename)) or (course_id in courses_to_download_ids):
             if course_id in courses_to_download_ids:
                 courses_to_download.filter(source_id=course_id).update(status=CourseStatus.TOIMPORT)
@@ -36,10 +41,10 @@ def download_courses():
             sleep(2)
 
 
-def download_course(course_id, filename: str, retry=0):
+def download_course(course_id, filename: Path, retry=0):
     if retry==3:
         return
-    response = requests.get(f"https://helga-o.com/webres-api/ws.php?lauf={course_id}")
+    response = get_helga(f"https://helga-o.com/webres-api/ws.php?lauf={course_id}")
     if response.ok:
         with open(filename, "w") as f:
             f.write(response.text)
@@ -51,12 +56,12 @@ def download_course(course_id, filename: str, retry=0):
 
 def get_courses_ids():
     all_filenames = []
-    for (dirpath, dirnames, filenames) in os.walk(f"{DIR_PATH}/data/courses/helga"):
+    for (dirpath, dirnames, filenames) in os.walk(DIR_PATH / "data" / "courses" / "helga"):
         all_filenames = filenames
     all_courses = []
     for filename in all_filenames:
         try:
-            with open(f"{DIR_PATH}/data/courses/helga/{filename}") as f:
+            with open(DIR_PATH / "data" / "courses" / "helga" / filename) as f:
                 f.readline()
                 date = datetime.fromisoformat(f.readline().split('"')[3])
                 all_courses.append({"id": filename.split(".")[0], "date": date})
@@ -69,11 +74,11 @@ def get_courses_ids():
 
 
 def get_helga_id(runner_name):
-    response = requests.get(f"https://helga-o.com/webres/searchrunner.php?q={urllib.parse.quote(runner_name, safe='')}")
+    response = get_helga(f"https://helga-o.com/webres/searchrunner.php?q={urllib.parse.quote(runner_name, safe='')}")
     logger.info(f"Requesting helga_id for runner: {runner_name}")
     if response.text == "" and "'" in runner_name:
         user_name_request = runner_name.replace("'", "&#39;")
-        response = requests.get(f"https://helga-o.com/webres/searchrunner.php?q={urllib.parse.quote(user_name_request, safe='')}")
+        response = get_helga(f"https://helga-o.com/webres/searchrunner.php?q={urllib.parse.quote(user_name_request, safe='')}")
         return int(re.findall(r"runner=(\d+)[^<]*?>" + re.escape(user_name_request), response.text)[0])
     else:
         return int(re.findall(r"runner=(\d+)[^<]*?>" + re.escape(runner_name), response.text)[0])
@@ -155,7 +160,7 @@ def split_relay(categories):
     return new_categories
 
 
-def pre_process(helga_id, course_file):
+def pre_process(helga_id, course_file: Path):
     with open(course_file) as f:
         course_json = json.load(f)
     categories = course_json["categories"]
@@ -174,10 +179,10 @@ def pre_process(helga_id, course_file):
 
 def iterate_over_all_course_files():
     all_filenames = []
-    for (dirpath, dirnames, filenames) in os.walk(f"{DIR_PATH}/data/courses/helga"):
+    for (dirpath, dirnames, filenames) in os.walk(DIR_PATH / "data" / "courses" / "helga"):
         all_filenames = filenames
     for filename in all_filenames:
-        pre_process(filename.split(".")[0], f"{DIR_PATH}/data/courses/helga/{filename}")
+        pre_process(filename.split(".")[0], DIR_PATH / "data" / "courses" / "helga" / filename)
 
 
 def get_source_runner_from_db(runner_name):
@@ -185,6 +190,7 @@ def get_source_runner_from_db(runner_name):
         sources = Source.objects.filter(source_type=SourceType.HELGA_WEBRES, fullname_in_source=runner_name)
         if sources.count() == 0:
             runners = Runner.objects.filter(fullname=runner_name)
+            print(f"{runners=} \t{runners.count()=}")
             if runners.count() == 0:
                 runner = Runner(fullname=runner_name)
                 runner.save()
@@ -196,13 +202,13 @@ def get_source_runner_from_db(runner_name):
         elif sources.count() == 1:
             source = Source.objects.get(source_type=SourceType.HELGA_WEBRES, fullname_in_source=runner_name)
         else:
-            logger.error("Error in get_runner_from_db")
+            logger.error("Error in get_source_runner_from_db")
             logger.error(f"{runner_name} has multiple sources with Helga webres.")
             logger.debug(f"{runner_name} has sources with Helga webres: {sources}")
             exit()
         return source
     except Exception as e:
-        logger.error("Exception in get_runner_from_db")
+        logger.error("Exception in get_source_runner_from_db")
         logger.error(e)
         logger.debug(runner_name)
         exit()
@@ -211,7 +217,7 @@ def get_source_runner_from_db(runner_name):
 def import_courses_in_db():
     all_ids = get_courses_ids()
     for course_id in all_ids:
-        with open(f"{DIR_PATH}/data/courses/helga/{course_id}.json") as f:
+        with open(DIR_PATH / "data" / "courses" / "helga" / f"{course_id}.json") as f:
             db_course = Course.objects.filter(source_id=course_id).first()
             if db_course is not None:
                 if db_course.status != CourseStatus.TOIMPORT:
@@ -259,3 +265,61 @@ def import_courses_in_db():
 
             Result.objects.bulk_create(results)
     logger.info("finished")
+
+def get_helga(*params, **kwargs):
+    global session
+    if session is None:
+        session = resolve_bot_check()
+    res = session.get(*params, **kwargs)
+    if res.status_code == HTTPStatus.UNAUTHORIZED:
+        session = None
+        return get_helga(*params, **kwargs)
+    return res
+
+
+def resolve_bot_check() -> Session:
+    session = requests.Session()
+    challenge = get_challenge(session)
+    res = solve_challenge(challenge)
+    send_result(session, res)
+    return session
+
+def get_challenge(session: Session):
+    return session.get("https://helga-o.com?create_challenge").json()
+
+def send_result(session: Session, result):
+    return session.post(
+        "https://helga-o.com?verify_challenge",
+        json.dumps(result, separators=(',', ':')),
+        headers={"Content-Type": "application/json"}
+    )
+
+def get_hash_function(algo):
+    if algo == "sha256":
+        return hashlib.sha256
+    elif algo == "sha384":
+        return hashlib.sha384
+    elif algo == "sha512":
+        return hashlib.sha512
+    logger.error("algo not implemented ! review webres solve challenge !")
+    return None
+
+def solve_challenge(challenge):
+    challenge_hash = challenge["challenge"]
+    salt = challenge["salt"]
+    expire = challenge["expire"]
+    hash_function = get_hash_function(challenge["algo"])
+    for i in range(1, challenge["max_number"]+1):
+        hash_value = f"{i}{salt}{expire}"
+        if challenge_hash == hash_function(hash_value.encode("utf-8")).hexdigest():
+            print(f"{challenge_hash=}")
+            print(f"{hash_function(hash_value.encode("utf-8")).hexdigest()=}")
+            return {
+                "number": i,
+                "verify": challenge["verify"],
+                "salt": salt,
+                "expire": expire,
+                "algo": challenge["algo"]
+            }
+    logger.error("Did not find a solution to the challenge !")
+    return None
