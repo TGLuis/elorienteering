@@ -19,7 +19,7 @@ def get_courses_id():
     response = requests.get(url)
     if not response.ok:
         print(f"Cannot download list of helga-start ! {response.ok=} {response.text}")
-        return
+        return []
     course_ids = []
     print(response)
     print(response.text)

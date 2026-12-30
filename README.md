@@ -8,7 +8,7 @@ This project aims to do a classification based of elo calculations of the helga 
 - [ ] Get a graph with distribution of elo (for runner with more than 3 results and active ?) in about page
 - [x] Cronjob to export and delete pageview data
 - [ ] sitemap.xml
-- [ ] Translation in french + dutch
+- [ ] Translation in French + Dutch
 - [ ] Adding FFCO CN courses
 - [ ] Adding FFCO affiliated
 - [ ] Add contact form

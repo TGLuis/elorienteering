@@ -41,9 +41,9 @@
 
 <main>
 
-    <div>
-        <h1 class="text-center"><span class="emoji" aria-label="{{ runner.flag_emoji.aria_label }}">{{ runner.flag_emoji.emoji }}</span>&nbsp;&nbsp;{% if not runner.anonymous %}{{ runner.fullname }}{% endif %}</h1>
-        <h2 class="m-4 text-center"><strong>{{ runner.elo }}</strong> ELO</h2>
+    <div class="py-5 text-center">
+        <h1><span class="emoji" aria-label="{{ runner.flag_emoji.aria_label }}">{{ runner.flag_emoji.emoji }}</span>&nbsp;&nbsp;{% if not runner.anonymous %}{{ runner.fullname }}{% endif %}</h1>
+        <h2 class="m-4"><strong>{{ runner.elo }}</strong> ELO</h2>
         <div class="container" align="center">
             <div class="container">
                 <div class="row row-cols-1 row-cols-md-4 g-4">
@@ -89,7 +89,7 @@
             </div>
 
 
-            <div class="col-xl-10 text-center m-2">
+            <div class="m-2">
                 <canvas id="myChart"></canvas>
                 <button type="button" class="m-2 btn btn-primary" onclick="theChart.resetZoom()">Reset zoom</button>
             </div>
@@ -100,7 +100,8 @@
                     <div class="col align-self-center">
                         <h4 class="m-2">Source of results:</h4>
                         {% for source in sources %}
-                        {{ source.source_type.label }} - <a target="_blank" href="{{ source.link }}">{{ source.fullname_in_source }}</a><br>
+                        {{ source.source_type.label }} - <a target="_blank" href="{{ source.link }}">
+                        {{ source.fullname_in_source }}</a><br>
                         {% endfor %}
                     </div>
                     {% if affiliations %}

@@ -15,10 +15,10 @@
 {% include "header.html" %}
 
 <main>
-    <h1 class="m-4 text-center">{{ ranking.course.name }} - {{ ranking.name }}</h1>
-    <h4 class="m-4 text-center">{{ ranking.course.date|date:"d/m/Y" }}</h4>
-    <div class="container" align="center">
-        <div class="col-xl-10 m-2">
+    <div class="py-5 text-center">
+        <h1 class="m-4">{{ ranking.course.name }} - {{ ranking.name }}</h1>
+        <h4 class="m-4">{{ ranking.course.date|date:"d/m/Y" }}</h4>
+        <div class="container" align="center">
             <table class="m-2 table table-striped table-hover">
                 <thead>
                 <th scope="col">#</th>
@@ -54,8 +54,8 @@
                 {% endfor %}
                 </tbody>
             </table>
-            <h4 class="m-4 text-center"><a href="/elo/course?id={{ ranking.course.pk }}">See all course results</a></h4>
-            <h3 class="m-4 text-center"><a target="_blank"
+            <h4 class="m-4"><a href="/elo/course?id={{ ranking.course.pk }}">See all course results</a></h4>
+            <h3 class="m-4"><a target="_blank"
                                            href="https://helga-o.com/webres/index.php?lang=fr&lauf={{ ranking.course.source_id }}#{{ ranking.name }}">See
                 on Helga</a></h3>
         </div>

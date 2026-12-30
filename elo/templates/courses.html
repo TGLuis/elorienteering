@@ -14,11 +14,11 @@
 {% include "header.html" %}
 
 <main>
-    <h1 class="m-4 text-center">Courses</h1>
-    {% if future %}
-    <h4 class="m-4 text-center">Prediction of future courses</h4>
-    <div class="container" align="center">
-        <div class="col-xl-10 m-2">
+    <div class="py-5 text-center">
+        <h1 class="m-4">Courses</h1>
+        {% if future %}
+        <h4 class="m-4">Prediction of future courses</h4>
+        <div class="container" align="center">
             <table class="m-2 table table-striped table-hover">
                 <thead>
                 <th scope="col">Date</th>
@@ -36,11 +36,9 @@
                 </tbody>
             </table>
         </div>
-    </div>
-    {% endif %}
-    <h4 class="m-4 text-center">Last courses added</h4>
-    <div class="container" align="center">
-        <div class="col-xl-10 m-2">
+        {% endif %}
+        <h4 class="m-4 text-center">Last courses added</h4>
+        <div class="container" align="center">
             <table class="m-2 table table-striped table-hover">
                 <thead>
                 <th scope="col">Date</th>
@@ -58,7 +56,6 @@
                 </tbody>
             </table>
         </div>
-    </div>
 </main>
 
 {% include "footer.html" %}

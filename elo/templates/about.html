@@ -21,9 +21,10 @@
 
 {% include "header.html" %}
 <main>
-    <h1 class="m-4 text-center">About ELOrienteering</h1>
-    <div class="container">
-        <div class="col-xl-10 m-2">
+    <div class="py-5 text-center">
+        <h1 class="m-4 text-center">About ELOrienteering</h1>
+    <div class="container text-start">
+        <div class="order-md-2 mb-4">
             <h2 class="m-4">Objective</h2>
             <p class="m-2 text-start">This website ranks orienteering runners based on <a target="_blank"
                                                                                           href="https://helga-o.com/webres/">Helga
@@ -89,16 +90,17 @@
             <p class="m-2 text-start">In the following graph, you can see the elo distribution in percent for all
                 runners which are active (displayed in main ranking).</p>
 
-            <div class="col-xl-10 text-center m-2">
+            <div class="text-center m-2">
                 <canvas id="eloDistrib"></canvas>
             </div>
             <p class="m-2 text-start">In the following graph, you can see the elo distribution in percent of the elo
                 updates received in case of OK course for runners with more than 30 results.</p>
 
-            <div class="col-xl-10 text-center m-2">
+            <div class="text-center m-2">
                 <canvas id="eloChange"></canvas>
             </div>
         </div>
+    </div>
     </div>
 </main>
 {% include "footer.html" %}

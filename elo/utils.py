@@ -1,6 +1,7 @@
 from django.core.paginator import Paginator
 from pycountry import countries
 
+
 class Navigation:
     def __init__(self, pages: Paginator, page_number: int):
         self.pages = pages
@@ -25,7 +26,7 @@ class Navigation:
         return self.pages.num_pages > self.current_page_number
 
     def needs_next2(self):
-        return self.pages.num_pages -1 > self.current_page_number
+        return self.pages.num_pages - 1 > self.current_page_number
 
     def previous_page_number(self):
         return self.current_page_number - 1
@@ -40,10 +41,10 @@ class Navigation:
         return self.current_page_number + 2
 
 
-def get_flag_from_nationality(nationality:str ) -> dict :
+def get_flag_from_nationality(nationality: str) -> dict:
     if nationality is None:
         return {}
     country = countries.get(alpha_3=nationality)
     if country is not None:
         return {'emoji': country.flag, 'aria_label': nationality}
-    return {'emoji': '🌍', 'aria_label':'No nationality given'}
+    return {'emoji': '🌍', 'aria_label': 'No nationality given'}

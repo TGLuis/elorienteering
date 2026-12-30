@@ -25,13 +25,13 @@
 {% include "header.html" %}
 
 <main>
-    <div>
-        <h1 class="m-4 text-center">Compare runners</h1>
+    <div class="py-5 text-center">
+        <h1 class="m-4">Compare runners</h1>
         <div class="container" align="center">
             <input type="text" id="searchRunner" placeholder="Type runner name..." autocomplete="off"
                    class="m-2 input"/>
             <div id="searchRunnerList" class="m-1"></div>
-            <div class="col-xl-10 text-center m-2">
+            <div class="text-center m-2">
                 <canvas id="myChart"></canvas>
                 <button type="button" class="m-2 btn btn-primary" onclick="theChart.resetZoom()">Reset zoom</button>
 
@@ -46,7 +46,6 @@
                 </table>
             </div>
         </div>
-
     </div>
 </main>
 {% include "footer.html" %}

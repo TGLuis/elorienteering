@@ -15,10 +15,10 @@
 {% include "header.html" %}
 
 <main>
-    <h1 class="m-4 text-center">Prediction - {{ course.name }}</h1>
-    <h4 class="m-4 text-center">{{ course.location }} - {{ course.date|date:"d/m/Y" }}</h4>
-    <div class="container" align="center">
-        <div class="col-xl-10 m-2">
+    <div class="py-5 text-center">
+        <h1 class="m-4">Prediction - {{ course.name }}</h1>
+        <h4 class="m-4">{{ course.location }} - {{ course.date|date:"d/m/Y" }}</h4>
+        <div class="container" align="center">
             {% for ranking in rankings %}
             <h4 class="m-4 text-justify">{{ ranking.name }}</h4>
             <table class="m-2 table table-striped table-hover">

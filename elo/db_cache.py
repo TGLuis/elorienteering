@@ -1,6 +1,7 @@
 from math import floor
+
 from django.core.cache import cache
-from django.db.models import Count, Max, Min
+from django.db.models import Count, Min, Max
 
 from elo.models import Result, Runner, Affiliation
 
@@ -63,6 +64,20 @@ def get_all_affiliation_countries_from_cache():
     )
 
 
+def get_elo_data():
+    return cache.get_or_set(
+        "elo_distribution", _elo_data,
+        timeout=86400  # 24 hours
+    )
+
+
+def get_elo_update_data():
+    return cache.get_or_set(
+        "elo_diff", _elo_update_data,
+        timeout=86400  # 24 hours
+    )
+
+
 def _elo_data():
     interval = 100
     labels, values = [], []
@@ -77,13 +92,6 @@ def _elo_data():
         labels.append(elo)
         values.append(round((runners_with_elo / total_runners) * 100, 2))
     return labels, values
-
-
-def get_elo_data():
-    return cache.get_or_set(
-        "elo_distribution", _elo_data,
-        timeout=86400  # 24 hours
-    )
 
 
 def _elo_update_data():
@@ -104,10 +112,3 @@ def _elo_update_data():
         labels.append(elo)
         values.append(round(all_results.count(elo) / len(all_results), 4))
     return labels, values
-
-
-def get_elo_update_data():
-    return cache.get_or_set(
-        "elo_diff", _elo_update_data,
-        timeout=86400  # 24 hours
-    )

@@ -15,29 +15,29 @@
 {% include "header.html" %}
 
 <main>
-    <h1 class="m-4 text-center">Restless ranking</h1>
-    <div class="container" align="center">
-        <div class="btn-group">
-            <button type="button" class="btn btn-primary">{{ active_year }}</button>
-            <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split"
-                    data-bs-toggle="dropdown" aria-expanded="false">
-                <span class="visually-hidden">Year</span>
-            </button>
-            <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="/elo/restless?year=year">year</a></li>
-                {% for year in years %}
-                <li><a class="dropdown-item" href="/elo/restless?year={{ year }}">{{ year }}</a></li>
-                {% endfor %}
-            </ul>
-        </div>
+    <div class="py-5 text-center">
+        <h1 class="m-4">Restless ranking</h1>
+        <div class="container" align="center">
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary">{{ active_year }}</button>
+                <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="visually-hidden">Year</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/elo/restless?year=year">year</a></li>
+                    {% for year in years %}
+                    <li><a class="dropdown-item" href="/elo/restless?year={{ year }}">{{ year }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
 
-        <div class="col-xl-10 m-2">
             {% include "nav.html" %}
             <table class="m-2 table table-striped table-hover">
                 <thead>
                 <th scope="col">#</th>
                 <th scope="col">Name</th>
-                <th scope="col">Number of races</th>
+                <th scope="col">N° of races</th>
                 </thead>
                 <tbody>
                 {% for runner in runners %}

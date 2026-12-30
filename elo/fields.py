@@ -21,7 +21,7 @@ class CourseSubType(models.IntegerChoices):
 
 class CourseStatus(models.IntegerChoices):
     # Status of a course should go as following
-    # "non existing in db" --imported--> TOPROCESS -> DONE
+    # "non-existing in db" --imported--> TOPROCESS -> DONE
     # If it already exists in the DB it can go to a previous step of the workflow:
     # TODOWNLOAD --> TOIMPORT --> TOPROCESS --> DONE
     UNKNOWN = 0, "unknown"
